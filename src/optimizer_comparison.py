@@ -1,13 +1,17 @@
-"""optimizer_comparison.py
+"""Factories for reproducible classical optimizers used by VQE."""
 
-Small utility to compare several classical optimizers with VQE (SLSQP, COBYLA, SPSA).
-"""
+from typing import Dict
 
-from qiskit.algorithms.optimizers import SLSQP, COBYLA, SPSA
 
-def get_optimizers():
+def get_optimizers(maxiter: int = 200) -> Dict[str, object]:
+    """Return fresh optimizer instances; imports are lazy for lightweight tests."""
+    if maxiter <= 0:
+        raise ValueError("maxiter must be a positive integer.")
+
+    from qiskit.algorithms.optimizers import COBYLA, SPSA, SLSQP
+
     return {
-        'SLSQP': SLSQP(maxiter=200),
-        'COBYLA': COBYLA(maxiter=500),
-        'SPSA': SPSA(maxiteriter=200)
+        "SLSQP": SLSQP(maxiter=maxiter),
+        "COBYLA": COBYLA(maxiter=maxiter),
+        "SPSA": SPSA(maxiter=maxiter),
     }
