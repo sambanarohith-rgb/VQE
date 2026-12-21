@@ -1,21 +1,26 @@
-import sys
-import importlib
+"""Smoke tests for runtime modules (run in the full-dependency CI job)."""
+
+import importlib.util
 from pathlib import Path
 
-# Add src directory to sys.path for imports
-project_root = Path(__file__).resolve().parents[1]
-src_dir = project_root / 'src'
-sys.path.insert(0, str(src_dir))
+import pytest
 
-modules = [
-    'vqe_h2',
-    'ansatz_design',
-    'optimizer_comparison'
-]
 
-def test_import_modules():
-    for m in modules:
-        try:
-            importlib.import_module(m)
-        except Exception as e:
-            raise ImportError(f'Failed to import module {m}: {e}')
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    ["vqe_h2", "ansatz_design", "optimizer_comparison"],
+)
+def test_runtime_module_imports(module_name):
+    if importlib.util.find_spec("qiskit") is None:
+        pytest.skip("Qiskit runtime dependencies are not installed.")
+    import sys
+
+    sys.path.insert(0, str(SRC))
+    try:
+        __import__(module_name)
+    finally:
+        sys.path.remove(str(SRC))

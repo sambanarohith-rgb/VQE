@@ -1,6 +1,7 @@
+# Tested compatibility target: Python 3.10, Qiskit 0.45.x, Qiskit Nature 0.6.x
 qiskit==0.45.1
 qiskit-nature==0.6.0
 pyscf==2.1.0
-numpy
-scipy
-matplotlib
+numpy>=1.23,<2.0
+scipy>=1.9,<1.13
+matplotlib>=3.6,<4.0

@@ -1,43 +1,94 @@
-<!-- CI badge -->
-[![CI](https://github.com/sambanarohith-rgb/VQE-quantum/actions/workflows/ci.yml/badge.svg)](https://github.com/sambanarohith-rgb/VQE-quantum/actions/workflows/ci.yml)
+# H2 Variational Quantum Eigensolver baseline
 
-# VQE-H2-Simulation
+A reproducible, simulator-based VQE baseline for the hydrogen molecule. The
+repository is being rebuilt as a research starting point; the current benchmark
+is deliberately narrow and should not be presented as evidence of quantum
+advantage or hardware performance.
 
-A reproducible repository for the project **"A Retrospective on the Variational Quantum Eigensolver Simulation of the Hydrogen Molecule"**.
+## Scientific setup
 
-## Project summary
-This repository contains code, a report, and supporting files used to compute the ground-state energy of the H₂ molecule using the Variational Quantum Eigensolver (VQE) algorithm with Qiskit.
+| Component | Setting |
+|---|---|
+| Molecule | H2, bond length 0.735 Å |
+| Basis | STO-3G |
+| Initial state | Hartree–Fock |
+| Ansatz | UCCSD |
+| Fermion-to-qubit mapping | Jordan–Wigner |
+| Optimizer | SLSQP |
+| Execution | Qiskit Estimator primitive (statevector simulator) |
 
-- **Ansatz:** UCCSD with a Hartree–Fock initial state  
-- **Qubit mapping:** Jordan–Wigner  
-- **Optimizer:** SLSQP (configurable)  
-- **Basis set:** STO-3G  
-- **Reported result (from report):** `-1.13730604` Hartree
+The reported molecular total energy is the VQE electronic eigenvalue plus the
+nuclear-repulsion energy. The run also computes the lowest eigenvalue of the
+mapped qubit Hamiltonian by exact matrix diagonalization and records the
+absolute difference. Exact diagonalization is a small-system validation
+baseline, not a scalable quantum computation.
 
-## Quick start
-1. Create and activate a Python environment (recommended Python 3.9+).
-2. Install dev dependencies for fast checks:
+## Environment
+
+The compatibility target is Python 3.10 with Qiskit 0.45.1 and Qiskit Nature
+0.6.0. Use a clean virtual environment:
+
 ```bash
-pip install -r requirements-dev.txt
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt -r requirements-dev.txt
 ```
-3. (Optional) Install full dependencies:
+
+PySCF installation may require platform-specific system packages. If its
+installation fails, resolve that environment issue before interpreting any
+simulation result.
+
+## Run
+
 ```bash
-pip install -r requirements.txt
+python src/vqe_h2.py --output-dir results --maxiter 200 --seed 7
 ```
-4. Run tests:
+
+The run writes:
+
+- `results/final_energy.txt`: molecular total energy in Hartree.
+- `results/convergence.csv`: objective-evaluation history.
+- `results/run_metadata.json`: configuration, software versions, evaluation
+  count, VQE energy, exact-diagonalization energy, and absolute error.
+
+The callback trace records the energy at each objective evaluation. Optimizer
+iteration count and objective-evaluation count are not interchangeable.
+
+## Tests
+
 ```bash
 pytest -q
 ```
 
-## Files of interest
-- `src/vqe_h2.py` — end-to-end script for building the molecular Hamiltonian, creating the UCCSD ansatz, running VQE, and saving the result.
-- `src/ansatz_design.py` — helper functions to build and customize ansätze.
-- `src/optimizer_comparison.py` — utility to compare classical optimizers.
-- `report/VQE.docx` — the original report you provided.
-- `results/final_energy.txt` — numeric final energy.
+The dependency-free unit tests cover energy bookkeeping. Runtime import tests
+and the integration job require the pinned quantum-chemistry stack. Tests do
+not replace numerical validation: inspect the exact-diagonalization error and
+the saved run metadata for every reported experiment.
 
-## CI
-A two-stage GitHub Actions workflow is provided:
-- `fast-check` — quick lint and tests using `requirements-dev.txt`.
-- `integration` — full install and tests; runs weekly and on manual dispatch.
+## Repository map
 
+- `src/vqe_h2.py`: H2 problem construction, VQE execution, exact baseline,
+  trace and metadata output.
+- `src/ansatz_design.py`: UCCSD construction helper.
+- `src/optimizer_comparison.py`: optimizer factory for later controlled
+  benchmarking.
+- `src/energy_validation.py`: dependency-free energy bookkeeping.
+- `tests/`: unit and runtime smoke tests.
+- `notebooks/`: exploratory walkthroughs; generated plots are not a
+  substitute for rerunning the experiment.
+
+## Research limitations and next experiments
+
+This repository currently provides one molecule, one basis, one mapping, one
+ansatz, and one optimizer as a baseline. A meaningful optimizer study must use
+multiple initializations and report objective evaluations, wall-clock time,
+final energy error, convergence failures, and variability. An ansatz study
+should additionally report parameter count, circuit depth, and two-qubit gate
+count. Noise and error-mitigation claims require separately specified noise
+models and repeated statistical runs.
+
+The next research question worth testing is whether problem and circuit
+features can predict a useful optimizer/initialization strategy. Compare any
+learned policy against fixed classical baselines using held-out molecular
+instances; do not train and evaluate on the same Hamiltonians.

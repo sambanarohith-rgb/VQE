@@ -1,13 +1,18 @@
-"""ansatz_design.py
+"""Ansatz construction helpers for molecular VQE."""
 
-Helper functions to build or customize ansätze for molecular VQE.
-"""
+from qiskit_nature.circuit.library import UCCSD
 
-from qiskit_nature.circuit.library import UCCSD, HartreeFock
-from qiskit_nature.converters.second_quantization import QubitConverter
 
-def build_uccsd(qubit_converter: QubitConverter, num_particles, num_spatial_orbitals, initial_state=None):
-    return UCCSD(qubit_converter=qubit_converter,
-                 num_particles=num_particles,
-                 num_spatial_orbitals=num_spatial_orbitals,
-                 initial_state=initial_state)
+def build_uccsd(
+    qubit_converter,
+    num_particles,
+    num_spatial_orbitals,
+    initial_state=None,
+):
+    """Build a UCCSD ansatz using the same converter as the Hamiltonian."""
+    return UCCSD(
+        qubit_converter=qubit_converter,
+        num_particles=num_particles,
+        num_spatial_orbitals=num_spatial_orbitals,
+        initial_state=initial_state,
+    )
