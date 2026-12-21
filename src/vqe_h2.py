@@ -93,7 +93,10 @@ def run_vqe(output_dir="results", maxiter=200, seed=7):
                     float(np.real(mean)), nuclear_repulsion
                 ),
                 "standard_deviation": (
-                    float(np.real(metadata)) if metadata is not None else None
+                    float(np.sqrt(max(float(metadata["variance"]), 0.0)))
+                    if isinstance(metadata, dict)
+                    and isinstance(metadata.get("variance"), (int, float))
+                    else None
                 ),
             }
         )
