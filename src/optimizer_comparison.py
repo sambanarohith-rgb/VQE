@@ -9,5 +9,5 @@ def get_optimizers():
     return {
         'SLSQP': SLSQP(maxiter=200),
         'COBYLA': COBYLA(maxiter=500),
-        'SPSA': SPSA(maxiteriter=200)
+        'SPSA': SPSA(maxiter=200)
     }
