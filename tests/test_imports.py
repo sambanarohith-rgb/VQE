@@ -1,21 +1,16 @@
-import sys
-import importlib
-from pathlib import Path
+from src.ansatz_design import build_hardware_efficient, build_uccsd
+from src.optimizer_comparison import get_optimizers
+from src.vqe_h2 import build_h2_problem, build_ansatzes, run_vqe_benchmark
 
-# Add src directory to sys.path for imports
-project_root = Path(__file__).resolve().parents[1]
-src_dir = project_root / 'src'
-sys.path.insert(0, str(src_dir))
 
-modules = [
-    'vqe_h2',
-    'ansatz_design',
-    'optimizer_comparison'
-]
+def test_real_modules_import():
+    assert callable(build_h2_problem)
+    assert callable(build_ansatzes)
+    assert callable(run_vqe_benchmark)
+    assert callable(build_uccsd)
+    assert callable(build_hardware_efficient)
 
-def test_import_modules():
-    for m in modules:
-        try:
-            importlib.import_module(m)
-        except Exception as e:
-            raise ImportError(f'Failed to import module {m}: {e}')
+
+def test_optimizer_factories_construct():
+    optimizers = get_optimizers(maxiter=5)
+    assert set(optimizers) == {"SLSQP", "COBYLA", "SPSA"}
