@@ -33,11 +33,9 @@ pytest -q
 - `src/vqe_h2.py` — end-to-end script for building the molecular Hamiltonian, creating the UCCSD ansatz, running VQE, and saving the result.
 - `src/ansatz_design.py` — helper functions to build and customize ansätze.
 - `src/optimizer_comparison.py` — utility to compare classical optimizers.
-- `report/VQE.docx` — the original report you provided.
+- `report/VQE.docx` — project report included in this repository.
 - `results/final_energy.txt` — numeric final energy.
 
-## CI
-A two-stage GitHub Actions workflow is provided:
-- `fast-check` — quick lint and tests using `requirements-dev.txt`.
-- `integration` — full install and tests; runs weekly and on manual dispatch.
+## Reproducibility note
 
+The reported energy is a value recorded in the project artifacts. Re-run the end-to-end script in a compatible, pinned Qiskit Nature environment before presenting it as an independently reproduced result.
