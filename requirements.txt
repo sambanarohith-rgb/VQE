@@ -1,6 +1,9 @@
-qiskit==0.45.1
-qiskit-nature==0.6.0
-pyscf==2.1.0
-numpy
-scipy
-matplotlib
+# Reproducible Qiskit 1.x / Qiskit Nature 0.7 environment
+# Recommended: Python 3.10 or 3.11 (PySCF platform support varies).
+qiskit==1.2.4
+qiskit-algorithms==0.3.1
+qiskit-nature==0.7.2
+pyscf==2.6.2
+numpy==1.26.4
+scipy>=1.10,<2
+matplotlib>=3.7,<4
