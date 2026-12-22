@@ -11,7 +11,7 @@ from qiskit_nature.problems.second_quantization.electronic import ElectronicStru
 from qiskit_nature.converters.second_quantization import QubitConverter
 from qiskit_nature.mappers.second_quantization import JordanWignerMapper
 from qiskit.algorithms import VQE
-from qiskit.primitives import Sampler
+from qiskit.primitives import Estimator
 from qiskit.algorithms.optimizers import SLSQP
 from qiskit_nature.circuit.library import UCCSD, HartreeFock
 
@@ -50,9 +50,9 @@ def run_vqe():
                    num_spatial_orbitals=problem.num_spatial_orbitals,
                    initial_state=init_state)
 
-    sampler = Sampler()
+    estimator = Estimator()
 
-    vqe = VQE(ansatz=ansatz, optimizer=optimizer, quantum_instance=sampler)
+    vqe = VQE(estimator=estimator, ansatz=ansatz, optimizer=optimizer)
     result = vqe.compute_minimum_eigenvalue(operator=qubit_op)
     energy = result.eigenvalue.real + qmolecule.nuclear_repulsion_energy
     print(f"VQE Energy: {energy}")
